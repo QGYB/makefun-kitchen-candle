@@ -1,46 +1,30 @@
-// make.fun entry: Kitchen Candle, an inspired-by Mahogany Teakwood recipe (round 2 card).
-// Writes one recipe card (UTF-8, at most 1000 characters) to entry.txt.
-// Node 22, standard library only. The card is fixed text, so every run is byte-identical.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// One array item per line of the card; joined with "\n", no trailing newline.
-const CARD: string[] = [
+// The recipe card: one array item per line of the card, joined with "\n".
+const lines: string[] = [
   "Mahogany Teakwood, Inspired-By Kitchen Candle",
-  "Original blend from the public notes; not the brand formula.",
-  "",
-  "One 270 ml heatproof jar, 7.5 cm wide; scale, thermometer, jug.",
-  "- 184 g soy container wax",
-  "- 16 g fragrance oil (8% of the fill): 6 g rich mahogany, 5 g black teakwood, 3 g dark oak, 2 g frosted lavender",
-  "- 1 tabbed CD-12 cotton wick",
-  "Check: 184 + 16 = 200 g; at 0.9 g per ml about 220 ml, 1 cm below the rim.",
-  "",
-  "1. Stick the wick dead-centre in the dry jar; peg it straight.",
-  "2. Melt wax in the jug in simmering water, never direct heat, to 80°C: clear, no flakes.",
-  "3. Off the heat, cool to 70°C, add the oils, stir 2 minutes until no streaks show.",
-  "4. At 60°C, as a skin starts at the jug's edge, pour slowly; save a spoonful to top up any dip.",
-  "5. Leave 24 hours until hard and opaque. Trim the wick to 5 mm, lid on, cure 10 days.",
-  "6. First burn: 2 hours, until the pool reaches the glass.",
-  "",
-  "Safety: burn on a heatproof surface, never unattended, 4 hours at most; stop at 10 mm of wax.",
+  "My original blend, public notes only, not the proprietary formula. Woods lead; lavender lifts, not floral.",
+  "One 250 ml heatproof jar, 75 mm wide. Weigh 180 g soy-coconut wax; 18 g fragrance, 10% of wax (18/180; check supplier limits): 7 g rich mahogany, 6 g black teakwood, 3 g dark oak, 2 g frosted lavender (39/33/17/11%), one tabbed CD-14 wick (about 2 g). 198 g total, 12 mm below rim.",
+  "1. Stick wick dead-centre in the dry jar, peg straight, warm jar.",
+  "2. Melt wax in a jug in simmering water, never direct heat, to 75°C: clear, no flakes.",
+  "3. Off heat, cool to 65°C, stir woods in 2 minutes, lavender last, no streaks.",
+  "4. At 57°C pour slowly down the side, holding back a spoonful; tap bubbles, top up any dip.",
+  "5. Cool 24 h. Trim 5 mm, lid, label date, cure 14 days. First burn 2-3 hours to the glass, or it tunnels.",
+  "Safety: trim to 5 mm each burn; heatproof surface, away from drafts, never unattended, max 4 hours; stop at 10 mm wax.",
 ];
 
-const CHAR_LIMIT = 1000;
+const card: string = lines.join("\n");
 
-// Counts code points, so "°" is one character.
-function cardText(): string {
-  const text = CARD.join("\n");
-  const count = Array.from(text).length;
-  if (text.trim().length === 0 || count > CHAR_LIMIT) {
-    throw new Error(`card fails the length gate: ${count} characters (limit ${CHAR_LIMIT})`);
-  }
-  return text;
+// Guard the contest limits: the card must be non-empty and at most 1000 code points.
+const codePoints: number = Array.from(card).length;
+if (codePoints === 0) {
+  throw new Error("entry is empty");
+}
+if (codePoints > 1000) {
+  throw new Error(`entry is ${codePoints} code points; the limit is 1000`);
 }
 
-function run(): void {
-  const dir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "entry.txt"), cardText(), { encoding: "utf8" });
-}
-
-run();
+const outputDir: string = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), card, "utf8");
